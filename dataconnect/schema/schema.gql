@@ -1,0 +1,29 @@
+type User @table {
+  username: String!
+  displayName: String!
+  createdAt: Timestamp!
+  email: String
+  avatarUrl: String
+  lastActiveAt: Timestamp
+}
+
+type Conversation @table {
+  type: String!
+  createdAt: Timestamp!
+  name: String
+  description: String
+}
+
+type Membership @table(key: ["user", "conversation"]) {
+  user: User!
+  conversation: Conversation!
+  joinedAt: Timestamp!
+  role: String!
+}
+
+type Message @table {
+  content: String!
+  sentAt: Timestamp!
+  sender: User
+  conversation: Conversation
+}

@@ -1,0 +1,48 @@
+mutation CreateSeedData @transaction @auth(level: USER, insecureReason: "This operation is for seeding data and can be run by any authenticated user.") {
+  user_insertMany(data: [
+    {
+      id: "550e8400-e29b-41d4-a716-446655440000",
+      username: "AliceChatter",
+      email: "alice@example.com",
+      createdAt: "2023-10-26T10:00:00Z",
+      avatarUrl: "https://example.com/alice.png",
+      bio: "Loves to chat about everything!"
+    },
+    {
+      id: "550e8400-e29b-41d4-a716-446655440001",
+      username: "BobConverse",
+      email: "bob@example.com",
+      createdAt: "2023-10-26T10:05:00Z",
+      avatarUrl: "https://example.com/bob.png",
+      bio: "Avid gamer and discussion enthusiast."
+    }
+  ])
+  chatRoom_insertMany(data: [
+    {
+      id: "550e8400-e29b-41d4-a716-446655440002",
+      name: "General Chat",
+      createdAt: "2023-10-26T10:10:00Z"
+    },
+    {
+      id: "550e8400-e29b-41d4-a716-446655440003",
+      name: "Gaming Corner",
+      createdAt: "2023-10-26T10:15:00Z"
+    }
+  ])
+  message_insertMany(data: [
+    {
+      id: "550e8400-e29b-41d4-a716-446655440004",
+      content: "Hello everyone!",
+      user: "550e8400-e29b-41d4-a716-446655440000",
+      chatRoom: "550e8400-e29b-41d4-a716-446655440002",
+      createdAt: "2023-10-26T10:20:00Z"
+    },
+    {
+      id: "550e8400-e29b-41d4-a716-446655440005",
+      content: "Anyone playing Valorant?",
+      user: "550e8400-e29b-41d4-a716-446655440001",
+      chatRoom: "550e8400-e29b-41d4-a716-446655440003",
+      createdAt: "2023-10-26T10:25:00Z"
+    }
+  ])
+}
