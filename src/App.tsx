@@ -5,7 +5,13 @@ import { AuthProvider } from './contexts/AuthContext';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import LoginPage from './components/auth/LoginPage';
 import SignUpPage from './components/auth/SignUpPage';
-import ChatLayout from './components/chat/ChatLayout';
+import AppLayout from './components/layout/AppLayout';
+import DashboardPage from './pages/DashboardPage';
+import UpcomingOrdersPage from './pages/UpcomingOrdersPage';
+import ProductionPage from './pages/ProductionPage';
+import InventoryPage from './pages/InventoryPage';
+import QuarantinePage from './pages/QuarantinePage';
+import OrphanPage from './pages/OrphanPage';
 
 export default function App() {
   return (
@@ -17,14 +23,21 @@ export default function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignUpPage />} />
             <Route
-              path="/chat/*"
+              path="/"
               element={
                 <ProtectedRoute>
-                  <ChatLayout />
+                  <AppLayout />
                 </ProtectedRoute>
               }
-            />
-            <Route path="*" element={<Navigate to="/chat" replace />} />
+            >
+              <Route index element={<DashboardPage />} />
+              <Route path="upcoming" element={<UpcomingOrdersPage />} />
+              <Route path="production" element={<ProductionPage />} />
+              <Route path="inventory" element={<InventoryPage />} />
+              <Route path="quarantine" element={<QuarantinePage />} />
+              <Route path="orphan" element={<OrphanPage />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>
       </AuthProvider>

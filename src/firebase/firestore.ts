@@ -2,75 +2,117 @@ import {
   addDoc,
   collection,
   doc,
-  getDoc,
   serverTimestamp,
-  setDoc,
   updateDoc,
+  deleteDoc,
+  Timestamp,
 } from 'firebase/firestore';
 import { db } from './config';
+import type { Order, Roll, OrderStatus, RollStatus } from '../types';
 
-function dmId(uid1: string, uid2: string) {
-  return [uid1, uid2].sort().join('_');
+function toIso(ts: unknown): string {
+  if (!ts) return new Date().toISOString();
+  if (ts instanceof Timestamp) return ts.toDate().toISOString();
+  if (ts instanceof Date) return ts.toISOString();
+  return String(ts);
 }
 
-export async function createDm(currentUid: string, otherUid: string) {
-  const id = dmId(currentUid, otherUid);
-  const ref = doc(db, 'conversations', id);
-  const snap = await getDoc(ref);
-  if (snap.exists()) return id;
-
-  await setDoc(ref, {
-    type: 'dm',
-    name: '',
-    participantIds: [currentUid, otherUid],
-    createdBy: currentUid,
-    lastMessage: null,
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  });
-  return id;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function firestoreDocToOrder(id: string, data: any): Order {
+  return {
+    id,
+    jobNumber: data.jobNumber ?? '',
+    customerName: data.customerName ?? '',
+    spec: data.spec ?? { width: 0, gauge: 0, material: '' },
+    targetFootage: data.targetFootage ?? 0,
+    targetWeight: data.targetWeight,
+    dueDate: data.dueDate ?? '',
+    status: data.status ?? 'upcoming',
+    notes: data.notes,
+    createdAt: toIso(data.createdAt),
+    createdBy: data.createdBy ?? '',
+    updatedAt: toIso(data.updatedAt),
+  };
 }
 
-export async function createGroup(
-  name: string,
-  participantIds: string[],
-  createdBy: string,
-) {
-  const ref = await addDoc(collection(db, 'conversations'), {
-    type: 'group',
-    name,
-    participantIds,
-    createdBy,
-    lastMessage: null,
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function firestoreDocToRoll(id: string, data: any): Roll {
+  return {
+    id,
+    jobNumber: data.jobNumber ?? '',
+    customerName: data.customerName ?? '',
+    spec: data.spec ?? { width: 0, gauge: 0, material: '' },
+    footage: data.footage ?? 0,
+    weight: data.weight,
+    status: data.status ?? 'inventory',
+    quarantineReason: data.quarantineReason,
+    orphanNote: data.orphanNote,
+    orderId: data.orderId,
+    notes: data.notes,
+    createdAt: toIso(data.createdAt),
+    createdBy: data.createdBy ?? '',
+    updatedAt: toIso(data.updatedAt),
+  };
+}
+
+export async function createOrder(
+  orderData: Omit<Order, 'id' | 'createdAt' | 'updatedAt'>,
+): Promise<string> {
+  const ref = await addDoc(collection(db, 'orders'), {
+    ...orderData,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
   return ref.id;
 }
 
-export async function sendMessage(
-  conversationId: string,
-  text: string,
-  senderId: string,
-  senderName: string,
-  senderAvatar: string,
-) {
-  const messagesRef = collection(db, 'conversations', conversationId, 'messages');
-  await addDoc(messagesRef, {
-    text,
-    senderId,
-    senderName,
-    senderAvatar,
-    sentAt: serverTimestamp(),
-  });
-
-  await updateDoc(doc(db, 'conversations', conversationId), {
-    lastMessage: {
-      text,
-      senderId,
-      senderName,
-      sentAt: new Date(),
-    },
+export async function updateOrder(
+  id: string,
+  changes: Partial<Omit<Order, 'id' | 'createdAt'>>,
+): Promise<void> {
+  await updateDoc(doc(db, 'orders', id), {
+    ...changes,
     updatedAt: serverTimestamp(),
   });
+}
+
+export async function updateOrderStatus(id: string, status: OrderStatus): Promise<void> {
+  await updateDoc(doc(db, 'orders', id), { status, updatedAt: serverTimestamp() });
+}
+
+export async function deleteOrder(id: string): Promise<void> {
+  await deleteDoc(doc(db, 'orders', id));
+}
+
+export async function createRoll(
+  rollData: Omit<Roll, 'id' | 'createdAt' | 'updatedAt'>,
+): Promise<string> {
+  const ref = await addDoc(collection(db, 'rolls'), {
+    ...rollData,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+  return ref.id;
+}
+
+export async function updateRoll(
+  id: string,
+  changes: Partial<Omit<Roll, 'id' | 'createdAt'>>,
+): Promise<void> {
+  await updateDoc(doc(db, 'rolls', id), {
+    ...changes,
+    updatedAt: serverTimestamp(),
+  });
+}
+
+export async function updateRollStatus(id: string, status: RollStatus, extra?: Partial<Roll>): Promise<void> {
+  await updateDoc(doc(db, 'rolls', id), {
+    status,
+    ...extra,
+    updatedAt: serverTimestamp(),
+  });
+}
+
+export async function deleteRoll(id: string): Promise<void> {
+  await deleteDoc(doc(db, 'rolls', id));
 }

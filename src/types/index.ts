@@ -1,4 +1,44 @@
-import { Timestamp } from 'firebase/firestore';
+export type OrderStatus = 'upcoming' | 'in_production' | 'completed';
+
+export type RollStatus = 'inventory' | 'quarantine' | 'orphan';
+
+export interface FilmSpec {
+  width: number;       // inches
+  gauge: number;       // mils (thousandths of an inch)
+  material: string;    // e.g. "LDPE", "LLDPE", "HDPE"
+}
+
+export interface Order {
+  id: string;
+  jobNumber: string;
+  customerName: string;
+  spec: FilmSpec;
+  targetFootage: number;
+  targetWeight?: number;
+  dueDate: string;
+  status: OrderStatus;
+  notes?: string;
+  createdAt: string;
+  createdBy: string;
+  updatedAt: string;
+}
+
+export interface Roll {
+  id: string;
+  jobNumber: string;
+  customerName: string;
+  spec: FilmSpec;
+  footage: number;
+  weight?: number;
+  status: RollStatus;
+  quarantineReason?: string;
+  orphanNote?: string;
+  orderId?: string;
+  notes?: string;
+  createdAt: string;
+  createdBy: string;
+  updatedAt: string;
+}
 
 export interface User {
   uid: string;
@@ -6,33 +46,5 @@ export interface User {
   displayName: string;
   avatarUrl: string;
   online: boolean;
-  lastSeen: Timestamp;
-  createdAt: Timestamp;
-}
-
-export interface LastMessage {
-  text: string;
-  senderId: string;
-  senderName: string;
-  sentAt: Timestamp;
-}
-
-export interface Conversation {
-  id: string;
-  type: 'dm' | 'group';
-  name: string;
-  participantIds: string[];
-  createdBy: string;
-  lastMessage: LastMessage | null;
-  createdAt: Timestamp;
-  updatedAt: Timestamp;
-}
-
-export interface Message {
-  id: string;
-  text: string;
-  senderId: string;
-  senderName: string;
-  senderAvatar: string;
-  sentAt: Timestamp;
+  createdAt: string;
 }
